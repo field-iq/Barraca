@@ -105,14 +105,12 @@ export const translations = {
     en: "We build tables, benches and mirrors in the size and wood you need. Get a quote online in minutes.",
   },
 
-  "home.announce.cash": { es: "Pagando en efectivo tenés el mejor precio", en: "Best price when paying cash" },
-  "home.announce.pickup": { es: "Retiro gratis en nuestro taller de Tigre", en: "Free pickup at our workshop in Tigre" },
-  "home.announce.custom": { es: "¿Necesitás otra medida? La fabricamos a tu medida", en: "Need a different size? We make it to measure" },
-  "home.announce.customCta": { es: "Cotizar", en: "Get a quote" },
-  "home.announce.catalogCta": { es: "Ver catálogo", en: "View catalog" },
   "home.announce.dismiss": { es: "Cerrar anuncio", en: "Close announcement" },
   "home.announce.previous": { es: "Anuncio anterior", en: "Previous announcement" },
   "home.announce.next": { es: "Anuncio siguiente", en: "Next announcement" },
+
+  "promo.close": { es: "Cerrar", en: "Close" },
+  "promo.dismiss": { es: "Ahora no", en: "Not now" },
 
   "home.how.eyebrow": { es: "Cómo comprar", en: "How it works" },
   "home.how.title": { es: "Del taller a tu casa en cuatro pasos", en: "From our workshop to your home in four steps" },

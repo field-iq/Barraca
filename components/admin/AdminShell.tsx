@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, ExternalLink, LogOut, Package, Ruler, Store, Video } from "lucide-react";
+import { BookOpen, ExternalLink, LogOut, Megaphone, Package, Ruler, Store, Video } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export interface AdminShellProps {
   title: string;
-  active: "catalogo" | "precios" | "video" | "local" | "about";
+  active: "catalogo" | "precios" | "video" | "local" | "about" | "promos";
   externalHref: string;
   externalLabel: string;
   children: React.ReactNode;
@@ -62,6 +62,9 @@ export function AdminShell({ title, active, externalHref, externalLabel, childre
           </AdminTabLink>
           <AdminTabLink href="/admin/quienes-somos" active={active === "about"} icon={<BookOpen size={16} />}>
             Quiénes somos
+          </AdminTabLink>
+          <AdminTabLink href="/admin/promociones" active={active === "promos"} icon={<Megaphone size={16} />}>
+            Promociones
           </AdminTabLink>
         </nav>
 

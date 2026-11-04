@@ -8,6 +8,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/nav/footer";
 import { ContactCard } from "@/components/nav/contact-card";
 import { AnnouncementBar } from "@/components/marketing/announcement-bar";
+import { PromoBannerCard } from "@/components/marketing/promo-banner-card";
+import { useScheduled } from "@/components/marketing/PromotionsProvider";
 import { CtaSection } from "@/components/marketing/cta-section";
 import { GoogleRatingBadge, GoogleReviewCard } from "@/components/reviews/google-reviews";
 import { TestimonialCard } from "@/components/reviews/testimonial-card";
@@ -16,6 +18,7 @@ import { ModelCard } from "@/components/StandardFurnitureSection";
 import { getVisibleProducts, type CatalogData } from "@/lib/catalog";
 import { WHATSAPP_URL } from "@/lib/contactInfo";
 import type { GoogleReviewsData } from "@/lib/googleReviews";
+import type { AnnouncementPromo, BannerPosition, BannerPromo } from "@/lib/promotionsShared";
 import type { LocalizedTestimonial } from "@/lib/reviews";
 import { pickText, useLanguage, withLocalePrefix } from "@/lib/i18n/LanguageContext";
 
@@ -39,6 +42,8 @@ export function HomeContent({
   reviews,
   reviewsAreSample,
   google,
+  announcements: announcementPromos,
+  banners: bannerPromos,
 }: {
   hero: React.ReactNode;
   faq: React.ReactNode;
@@ -47,6 +52,8 @@ export function HomeContent({
   reviews: LocalizedTestimonial[];
   reviewsAreSample: boolean;
   google: GoogleReviewsData | null;
+  announcements: AnnouncementPromo[];
+  banners: BannerPromo[];
 }) {
   const { language, t } = useLanguage();
 
@@ -88,11 +95,25 @@ export function HomeContent({
     { icon: Truck, title: t("home.pay.delivery"), body: t("home.pay.deliveryBody") },
   ];
 
-  const announcements = [
-    { text: t("home.announce.cash"), href: catalogHref, cta: t("home.announce.catalogCta") },
-    { text: t("home.announce.pickup") },
-    { text: t("home.announce.custom"), href: customHref, cta: t("home.announce.customCta") },
-  ];
+  // Edited under Admin → Promociones. Each one also follows its own weekdays and dates.
+  const activeAnnouncements = useScheduled(announcementPromos);
+  const announcements = activeAnnouncements.map((item) => ({
+    text: pickText(language, item.es.text, item.en.text),
+    href: item.href ? withLocalePrefix(item.href, language) : undefined,
+    cta: pickText(language, item.es.cta, item.en.cta) || undefined,
+  }));
+
+  const activeBanners = useScheduled(bannerPromos);
+  const bannersAt = (position: BannerPosition) =>
+    activeBanners
+      .filter((banner) => banner.position === position)
+      .map((banner) => (
+        <section key={banner.id} className="px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
+          <div className="mx-auto max-w-6xl">
+            <PromoBannerCard banner={banner} language={language} />
+          </div>
+        </section>
+      ));
 
   const stepCard = (step: { title: string; body: string }, index: number) => (
     <div className="h-full rounded-soft bg-nm-surface p-6 shadow-soft">
@@ -158,6 +179,8 @@ export function HomeContent({
           </ul>
         </section>
 
+        {bannersAt("top")}
+
         {categories.length > 0 && (
           <section id="categorias" className="scroll-mt-4 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
             <div className="mx-auto max-w-6xl">
@@ -205,6 +228,8 @@ export function HomeContent({
             </div>
           </section>
         )}
+
+        {bannersAt("categories")}
 
         <section aria-labelledby="home-how-title" className="px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
           <div className="mx-auto max-w-6xl">
@@ -263,6 +288,8 @@ export function HomeContent({
           </section>
         )}
 
+        {bannersAt("products")}
+
         <section aria-labelledby="home-pay-title" className="px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
           <div className="mx-auto max-w-6xl rounded-soft-lg p-6 shadow-soft-inset sm:p-10">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-nm-muted">{t("home.pay.eyebrow")}</p>
@@ -311,6 +338,8 @@ export function HomeContent({
             </div>
           </div>
         </section>
+
+        {bannersAt("end")}
 
         {(google || reviewItems.length > 0) && (
           <section aria-labelledby="home-reviews-title" className="px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">

@@ -12,6 +12,7 @@ import {
 import { pickText, useLanguage } from "@/lib/i18n/LanguageContext";
 import { ImageSlideshow } from "./ImageSlideshow";
 import { AddToStoreCartButton } from "./AddToStoreCartButton";
+import { ProductBadges } from "./marketing/product-badges";
 
 export function StandardFurnitureSection() {
   const { language, t } = useLanguage();
@@ -187,6 +188,7 @@ export function ModelCard({ product }: { product: CatalogProduct }) {
             {discount}% OFF
           </span>
         )}
+        <ProductBadges product={product} variant="overlay" />
       </Link>
 
       <div className="flex flex-1 flex-col gap-4 px-2 pb-2 pt-5">

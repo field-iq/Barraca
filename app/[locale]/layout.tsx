@@ -5,6 +5,8 @@ import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import type { Language } from "@/lib/i18n/translations";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { ToastProvider } from "@/components/feedback/toast";
+import { PromoPopup } from "@/components/marketing/promo-popup";
+import { PromotionsProvider } from "@/components/marketing/PromotionsProvider";
 
 const heading = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-heading" });
 const body = Manrope({ subsets: ["latin"], variable: "--font-body" });
@@ -28,7 +30,10 @@ export default async function LocaleLayout({
       <ThemeProvider>
         <div className={`nm-theme ${heading.variable} ${body.variable}`}>
           <ToastProvider>
-            <StoreCartProvider>{children}</StoreCartProvider>
+            <PromotionsProvider>
+              <StoreCartProvider>{children}</StoreCartProvider>
+              <PromoPopup />
+            </PromotionsProvider>
           </ToastProvider>
         </div>
       </ThemeProvider>

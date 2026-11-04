@@ -5,6 +5,7 @@ import { getCatalog } from "@/lib/catalogStore";
 import { getGoogleReviews } from "@/lib/googleReviews";
 import { getHomeReviews } from "@/lib/reviews";
 import { getHeroSettings } from "@/lib/heroStore";
+import { getPublicPromotions } from "@/lib/promotionsStore";
 import { getStorePhotoSettings } from "@/lib/storePhotoStore";
 import {
   BUSINESS_NAME, HOME_SEO, businessSchema, faqSchema, jsonLd, localePath, pageAlternates, toLocale, websiteSchema,
@@ -40,7 +41,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = toLocale((await params).locale);
-  const [hero, storePhoto, catalog] = await Promise.all([getHeroSettings(), getStorePhotoSettings(), getCatalog()]);
+  const [hero, storePhoto, catalog, promotions] = await Promise.all([
+    getHeroSettings(),
+    getStorePhotoSettings(),
+    getCatalog(),
+    getPublicPromotions(),
+  ]);
   const { reviews, isSample } = getHomeReviews();
   const google = await getGoogleReviews(locale);
   return (
@@ -54,6 +60,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         reviews={reviews}
         reviewsAreSample={isSample}
         google={google}
+        announcements={promotions.announcements}
+        banners={promotions.banners}
         faq={<HomeFaq locale={locale} />}
         hero={<Hero title={HOME_SEO[locale].h1} videoSrc={hero.videoUrl} posterSrc={hero.posterUrl ?? undefined} />}
       />

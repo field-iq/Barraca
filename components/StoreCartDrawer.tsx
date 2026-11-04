@@ -40,6 +40,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/ui/form-field";
 import { Divider } from "@/components/ui/divider";
 import { Alert } from "@/components/feedback/alert";
+import { PromoNotices } from "@/components/marketing/promo-notices";
 
 type DrawerStep = "cart" | "checkout" | "success";
 
@@ -351,6 +352,7 @@ export function StoreCartDrawer() {
             {resolvedItems.length > 0 && (
               <footer className="shrink-0 px-4 py-4 sm:px-6">
                 <Divider className="mb-4" />
+                <PromoNotices place="cart" className="mb-4" />
                 <div className="flex items-baseline justify-between gap-4">
                   <span className="text-sm text-nm-muted">{t("storeCart.totalCash")}</span>
                   <span className="font-heading text-2xl text-nm-text">{formatARS(total)}</span>

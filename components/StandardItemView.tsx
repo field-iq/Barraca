@@ -6,6 +6,8 @@ import { AddToStoreCartButton } from "@/components/AddToStoreCartButton";
 import { formatARS, localizeDimensions } from "@/lib/format";
 import type { CatalogProduct } from "@/lib/catalog";
 import { AutoCarousel } from "@/components/ui/auto-carousel";
+import { ProductBadges } from "@/components/marketing/product-badges";
+import { PromoNotices } from "@/components/marketing/promo-notices";
 import { pickText, useLanguage, withLocalePrefix } from "@/lib/i18n/LanguageContext";
 
 interface StandardItemViewProps {
@@ -50,6 +52,7 @@ export function StandardItemView({ item, categoryName, categoryNameEn }: Standar
             <p className="text-xs uppercase tracking-[0.16em] text-nm-accent">
               {category}
             </p>
+            <ProductBadges product={item} variant="inline" className="mt-3" />
             <h1 className="mt-2 break-words font-heading text-4xl text-nm-text sm:text-5xl">
               {detailTitle}
             </h1>
@@ -84,6 +87,7 @@ export function StandardItemView({ item, categoryName, categoryNameEn }: Standar
                   {t("standard.savingsFull", { amount: formatARS(savings) })}
                 </p>
               )}
+              <PromoNotices place="product" className="mt-4" />
               <div className="mt-4 border-t border-nm-line pt-4">
                 <AddToStoreCartButton productId={item.id} fullWidth />
               </div>
