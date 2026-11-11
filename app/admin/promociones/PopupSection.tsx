@@ -99,11 +99,11 @@ export function PopupSection({
     try {
       let { imageUrl, logoUrl } = popup;
       if (imageFile) {
-        imageUrl = await uploadPromoImage(await resizeImage(imageFile, MAX_PICTURE_SIDE, "image/jpeg"), `popup-${crypto.randomUUID()}.jpg`, cloudStorageConfigured);
+        imageUrl = await uploadPromoImage(await resizeImage(imageFile, MAX_PICTURE_SIDE), `popup-${crypto.randomUUID()}.webp`, cloudStorageConfigured);
       }
       if (logoFile) {
         // PNG keeps the transparent background that logos usually have.
-        logoUrl = await uploadPromoImage(await resizeImage(logoFile, MAX_LOGO_SIDE, "image/png"), `popup-logo-${crypto.randomUUID()}.png`, cloudStorageConfigured);
+        logoUrl = await uploadPromoImage(await resizeImage(logoFile, MAX_LOGO_SIDE), `popup-logo-${crypto.randomUUID()}.webp`, cloudStorageConfigured);
       }
       const settings = await putPromotions({ popup: { ...popup, imageUrl, logoUrl } });
       adopt(settings);

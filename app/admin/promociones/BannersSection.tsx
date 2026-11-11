@@ -68,8 +68,8 @@ export function BannersSection({
         const file = files[banner.id];
         if (!file) return banner;
         const url = await uploadPromoImage(
-          await resizeImage(file, MAX_BANNER_SIDE, "image/jpeg"),
-          `banner-${crypto.randomUUID()}.jpg`,
+          await resizeImage(file, MAX_BANNER_SIDE),
+          `banner-${crypto.randomUUID()}.webp`,
           cloudStorageConfigured,
         );
         return { ...banner, imageUrl: url };

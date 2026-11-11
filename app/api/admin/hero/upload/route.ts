@@ -3,6 +3,7 @@ import path from "node:path";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextRequest, NextResponse } from "next/server";
 import { isCatalogCloudStorageConfigured } from "@/lib/catalogStore";
+import { MEDIA_CACHE_SECONDS } from "@/lib/imageUploadPolicy";
 
 export const runtime = "nodejs";
 
@@ -37,6 +38,7 @@ export async function POST(request: NextRequest) {
             allowedContentTypes: [...VIDEO_TYPES, ...POSTER_TYPES],
             maximumSizeInBytes: MAX_VIDEO_BYTES,
             addRandomSuffix: false,
+            cacheControlMaxAge: MEDIA_CACHE_SECONDS,
           };
         },
       });

@@ -3,6 +3,7 @@
 import { RotateCcw, Save, Trash2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { upload } from "@vercel/blob/client";
+import { optimizeImage } from "@/lib/optimizeImage";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -89,23 +90,9 @@ export function checkImageFile(file: File): { error: string } | { file: File } {
   return { file };
 }
 
-/** Scales the image down to at most `maxSide` px and re-encodes it, honouring phone rotation. */
-export async function resizeImage(file: File, maxSide: number, type: "image/jpeg" | "image/png"): Promise<Blob> {
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    throw new Error("No se pudo leer la imagen. Probá con otra en formato JPG, PNG o WebP.");
-  }
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.85));
-  if (!blob) throw new Error("No se pudo preparar la imagen para subirla.");
-  return blob;
+/** Shared WebP compression also preserves transparent logos. */
+export function resizeImage(file: File, maxSide: number): Promise<Blob> {
+  return optimizeImage(file, maxSide);
 }
 
 /** Uploads to Vercel Blob (production) or to public/uploads (local development) and returns the address. */

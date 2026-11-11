@@ -3,6 +3,7 @@
 import { RotateCcw, Save, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
+import { optimizeImage } from "@/lib/optimizeImage";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/feedback/alert";
 import { FormField } from "@/components/ui/form-field";
@@ -12,7 +13,6 @@ import { ABOUT_LIMITS, type AboutSettings } from "@/lib/aboutShared";
 
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 const MAX_SOURCE_BYTES = 30 * 1024 * 1024;
-const MAX_SIDE = 1600;
 
 type Status = "idle" | "working" | "success" | "error";
 
@@ -90,7 +90,7 @@ export function AboutForm({
     setMessage("");
     try {
       let photoUrl = saved.photoUrl;
-      if (file) photoUrl = await uploadFile(await resizeToJpeg(file), `about-${crypto.randomUUID()}.jpg`);
+      if (file) photoUrl = await uploadFile(await optimizeImage(file), `about-${crypto.randomUUID()}.webp`);
 
       const response = await fetch("/api/admin/about", {
         method: "PUT",
@@ -257,23 +257,4 @@ function TextBlock({
       </FormField>
     </section>
   );
-}
-
-/** Scales the photo down to at most MAX_SIDE px and re-encodes it as JPEG, honouring phone rotation. */
-async function resizeToJpeg(file: File): Promise<Blob> {
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    throw new Error("No se pudo leer la foto. Probá con otra en formato JPG, PNG o WebP.");
-  }
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
-  if (!blob) throw new Error("No se pudo preparar la foto para subirla.");
-  return blob;
 }

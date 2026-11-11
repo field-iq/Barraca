@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { readPublicPricing } from "@/lib/publicDataClient";
 import {
   Check,
   ChevronLeft,
@@ -83,13 +84,13 @@ export function StoreCartDrawer() {
   const [orderId, setOrderId] = useState("");
 
   useEffect(() => {
-    fetch("/api/pricing", { cache: "no-store" })
-      .then((response) => response.ok ? response.json() : Promise.reject())
+    if (!isOpen) return;
+    readPublicPricing()
       .then((data: PricingConfig) => setPricingConfig(data))
       .catch(() => {
         // Keep bundled defaults if the pricing service is temporarily unavailable.
       });
-  }, []);
+  }, [isOpen]);
 
   const resolvedItems = useMemo(
     () =>

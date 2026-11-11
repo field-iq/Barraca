@@ -1,4 +1,5 @@
 import { AdminShell } from "@/components/admin/AdminShell";
+import { AdminStorageError } from "@/components/admin/AdminStorageError";
 import { getCatalog, isCatalogCloudStorageConfigured } from "@/lib/catalogStore";
 import { DEFAULT_PROMOTIONS } from "@/lib/promotionsShared";
 import { getPromotions } from "@/lib/promotionsStore";
@@ -8,7 +9,16 @@ import { PromotionsAdmin } from "./PromotionsAdmin";
 export const dynamic = "force-dynamic";
 
 export default async function AdminPromotionsPage() {
-  const [settings, storePhoto, catalog] = await Promise.all([getPromotions(), getStorePhotoSettings(), getCatalog()]);
+  let settings, storePhoto, catalog;
+  try {
+    [settings, storePhoto, catalog] = await Promise.all([
+      getPromotions({ strict: true }),
+      getStorePhotoSettings({ strict: true }),
+      getCatalog({ strict: true }),
+    ]);
+  } catch {
+    return <AdminStorageError title="Promociones" active="promos" externalHref="/" externalLabel="Ver el sitio" />;
+  }
 
   return (
     <AdminShell title="Promociones" active="promos" externalHref="/" externalLabel="Ver el sitio">

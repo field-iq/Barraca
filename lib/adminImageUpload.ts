@@ -3,8 +3,9 @@ import path from "node:path";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextRequest, NextResponse } from "next/server";
 import { isCatalogCloudStorageConfigured } from "@/lib/catalogStore";
+import { IMAGE_MAX_UPLOAD_BYTES, MEDIA_CACHE_SECONDS } from "./imageUploadPolicy";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = IMAGE_MAX_UPLOAD_BYTES;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -35,6 +36,7 @@ export async function handleAdminImageUpload(request: NextRequest, folder: strin
             allowedContentTypes: IMAGE_TYPES,
             maximumSizeInBytes: MAX_BYTES,
             addRandomSuffix: false,
+            cacheControlMaxAge: MEDIA_CACHE_SECONDS,
           };
         },
       });
@@ -57,7 +59,7 @@ export async function handleAdminImageUpload(request: NextRequest, folder: strin
       return NextResponse.json({ error: "Usá una imagen JPG, PNG o WebP." }, { status: 400 });
     }
     if (file.size > MAX_BYTES) {
-      return NextResponse.json({ error: "La imagen supera los 10 MB." }, { status: 400 });
+      return NextResponse.json({ error: "La imagen optimizada supera 1 MB." }, { status: 400 });
     }
 
     const filename = `${crypto.randomUUID()}.${EXTENSIONS[file.type]}`;

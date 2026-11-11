@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/Header";
 import { AddToStoreCartButton } from "@/components/AddToStoreCartButton";
 import { formatARS, localizeDimensions } from "@/lib/format";
@@ -106,12 +107,12 @@ export function StandardItemView({ item, categoryName, categoryNameEn }: Standar
               key: photo.key,
               node: (
                 <figure className="rounded-soft bg-nm-surface p-2.5 shadow-soft sm:p-3">
-                  <div className="aspect-[3/4] overflow-hidden rounded-soft-sm shadow-soft-inset">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                  <div className="relative aspect-[3/4] overflow-hidden rounded-soft-sm shadow-soft-inset">
+                    <Image
                       src={photo.src}
                       alt={photo.alt}
-                      loading={index < 2 ? "eager" : "lazy"}
+                      fill
+                      sizes="(max-width: 640px) 90vw, 512px"
                       className="size-full object-contain"
                     />
                   </div>

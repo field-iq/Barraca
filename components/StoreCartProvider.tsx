@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { CatalogData, CatalogProduct } from "@/lib/catalog";
 import { DEFAULT_CATALOG } from "@/lib/catalog";
+import { readPublicCatalog } from "@/lib/publicDataClient";
 import type { StoreCartItem } from "@/lib/orderTypes";
 import { StoreCartDrawer } from "./StoreCartDrawer";
 
@@ -48,12 +49,11 @@ export function StoreCartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/catalog", { signal: controller.signal, cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
-      .then((data: CatalogData) => setCatalog(data))
+    let cancelled = false;
+    readPublicCatalog()
+      .then((data) => { if (!cancelled) setCatalog(data); })
       .catch(() => undefined);
-    return () => controller.abort();
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {

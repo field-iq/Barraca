@@ -2,6 +2,7 @@ import { del } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { isCatalogCloudStorageConfigured } from "@/lib/catalogStore";
+import { BLOB_UNAVAILABLE_MESSAGE } from "@/lib/blobJson";
 import {
   DEFAULT_STORE_PHOTO,
   getStorePhotoSettings,
@@ -11,13 +12,17 @@ import {
 export const runtime = "nodejs";
 
 export async function GET() {
-  return NextResponse.json(await getStorePhotoSettings());
+  try {
+    return NextResponse.json(await getStorePhotoSettings({ strict: true }));
+  } catch {
+    return NextResponse.json({ error: BLOB_UNAVAILABLE_MESSAGE }, { status: 503 });
+  }
 }
 
 export async function PUT(request: NextRequest) {
   try {
     const body = (await request.json()) as { photoUrl?: unknown };
-    const previous = await getStorePhotoSettings();
+    const previous = await getStorePhotoSettings({ strict: true });
     const settings = await saveStorePhotoSettings({ photoUrl: body.photoUrl });
     await removeReplacedBlob(previous.photoUrl, settings.photoUrl);
     revalidatePath("/", "layout");
@@ -33,7 +38,7 @@ export async function PUT(request: NextRequest) {
 /** Goes back to the photo that ships with the site. */
 export async function DELETE() {
   try {
-    const previous = await getStorePhotoSettings();
+    const previous = await getStorePhotoSettings({ strict: true });
     const settings = await saveStorePhotoSettings({ photoUrl: DEFAULT_STORE_PHOTO.photoUrl });
     await removeReplacedBlob(previous.photoUrl, settings.photoUrl);
     revalidatePath("/", "layout");

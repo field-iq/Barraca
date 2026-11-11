@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCatalog, saveCatalog } from "@/lib/catalogStore";
+import { BLOB_UNAVAILABLE_MESSAGE } from "@/lib/blobJson";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json(await getCatalog());
+  try {
+    return NextResponse.json(await getCatalog({ strict: true }));
+  } catch {
+    return NextResponse.json({ error: BLOB_UNAVAILABLE_MESSAGE }, { status: 503 });
+  }
 }
 export async function PUT(request: NextRequest) {
   try {

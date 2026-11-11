@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { useVisibleMedia } from "@/lib/useVisibleMedia";
 
 interface ImageSlideshowProps {
   images: string[];
@@ -17,8 +18,8 @@ interface ImageSlideshowProps {
 }
 
 /**
- * Apila todas las imágenes con `fill` y va alternando la opacidad para hacer
- * un fade suave entre fotos. El contenedor padre tiene que ser `relative` y
+ * Monta la foto actual y la anterior para hacer un fade sin descargar toda la galería.
+ * El contenedor padre tiene que ser `relative` y
  * con un alto definido (aspect-ratio o h-*).
  */
 export function ImageSlideshow({
@@ -29,19 +30,23 @@ export function ImageSlideshow({
   priority = false,
   objectFit = "cover",
 }: ImageSlideshowProps) {
-  const [index, setIndex] = useState(0);
+  const [{ index, previous }, setSlide] = useState({ index: 0, previous: -1 });
+  const { ref, visible } = useVisibleMedia();
+  const imagesKey = images.join("|");
+
+  useEffect(() => { setSlide({ index: 0, previous: -1 }); }, [imagesKey]);
 
   useEffect(() => {
-    if (images.length <= 1) return;
+    if (!visible || images.length <= 1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => {
-      setIndex((i) => (i + 1) % images.length);
+      setSlide(({ index }) => ({ index: (index + 1) % images.length, previous: index }));
     }, intervalMs);
     return () => clearInterval(t);
-  }, [images.length, intervalMs]);
+  }, [images.length, intervalMs, visible]);
 
   return (
-    <>
-      {images.map((src, i) => (
+    <div ref={ref} className="absolute inset-0">
+      {images.map((src, i) => (i === index || i === previous) ? (
         <Image
           key={src}
           src={src}
@@ -53,7 +58,7 @@ export function ImageSlideshow({
             i === index ? "opacity-100" : "opacity-0"
           }`}
         />
-      ))}
-    </>
+      ) : null)}
+    </div>
   );
 }

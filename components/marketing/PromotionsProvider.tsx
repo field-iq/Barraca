@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { readPublicPromotions } from "@/lib/publicDataClient";
 import { scheduledNow, type PromoSchedule, type PublicPromotions } from "@/lib/promotionsShared";
 
 interface PromotionsContextValue {
@@ -27,8 +28,7 @@ export function PromotionsProvider({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/promotions")
-      .then((response) => (response.ok ? response.json() : null))
+    readPublicPromotions()
       .then((data: PublicPromotions | null) => {
         if (!cancelled && data) setPromotions(data);
       })

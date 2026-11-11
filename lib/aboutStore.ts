@@ -1,8 +1,5 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
-import { head, put } from "@vercel/blob";
 import { ABOUT_LIMITS, type AboutSettings, type AboutText } from "./aboutShared";
-import { isCatalogCloudStorageConfigured } from "./catalogStore";
+import { loadStored, localDataPath, saveStored } from "./blobJson";
 import { DEFAULT_STORE_PHOTO, isAllowedStorePhotoUrl } from "./storePhotoStore";
 
 export const DEFAULT_ABOUT: AboutSettings = {
@@ -27,7 +24,7 @@ export const DEFAULT_ABOUT: AboutSettings = {
 };
 
 const ABOUT_BLOB_PATH = "site/about.json";
-const LOCAL_ABOUT_PATH = path.join(process.cwd(), ".data", "about.json");
+const LOCAL_ABOUT_PATH = localDataPath("about.json");
 
 function cleanText(value: unknown, fallback: AboutText): AboutText {
   const data = (value ?? {}) as Record<string, unknown>;
@@ -46,24 +43,15 @@ export function parseAboutSettings(value: unknown): AboutSettings {
   };
 }
 
-export async function getAboutSettings(): Promise<AboutSettings> {
-  if (isCatalogCloudStorageConfigured()) {
-    try {
-      const metadata = await head(ABOUT_BLOB_PATH);
-      const response = await fetch(`${metadata.url}?version=${encodeURIComponent(metadata.etag)}`, {
-        cache: "no-store",
-      });
-      if (response.ok) return parseAboutSettings(await response.json());
-    } catch {
-      // Nothing saved yet: fall through to local/default.
-    }
-  }
-
-  try {
-    return parseAboutSettings(JSON.parse(await fs.readFile(LOCAL_ABOUT_PATH, "utf8")));
-  } catch {
-    return structuredClone(DEFAULT_ABOUT);
-  }
+/** `strict` is for the admin: if the storage can't be read it throws instead of returning the bundled text. */
+export function getAboutSettings(options?: { strict?: boolean }): Promise<AboutSettings> {
+  return loadStored({
+    blobPath: ABOUT_BLOB_PATH,
+    localPath: LOCAL_ABOUT_PATH,
+    parse: parseAboutSettings,
+    fallback: () => structuredClone(DEFAULT_ABOUT),
+    strict: options?.strict,
+  });
 }
 
 export async function saveAboutSettings(input: unknown): Promise<AboutSettings> {
@@ -73,21 +61,6 @@ export async function saveAboutSettings(input: unknown): Promise<AboutSettings> 
   }
   const settings: AboutSettings = { ...parseAboutSettings(data), updatedAt: new Date().toISOString() };
 
-  if (isCatalogCloudStorageConfigured()) {
-    await put(ABOUT_BLOB_PATH, JSON.stringify(settings), {
-      access: "public",
-      allowOverwrite: true,
-      cacheControlMaxAge: 60,
-      contentType: "application/json",
-    });
-    return settings;
-  }
-
-  if (process.env.VERCEL) {
-    throw new Error("Conectá Vercel Blob antes de guardar cambios en producción.");
-  }
-
-  await fs.mkdir(path.dirname(LOCAL_ABOUT_PATH), { recursive: true });
-  await fs.writeFile(LOCAL_ABOUT_PATH, JSON.stringify(settings, null, 2), "utf8");
+  await saveStored({ blobPath: ABOUT_BLOB_PATH, localPath: LOCAL_ABOUT_PATH, value: settings });
   return settings;
 }

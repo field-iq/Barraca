@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { IconButton } from '@/components/ui/icon-button';
+import { useVisibleMedia } from '@/lib/useVisibleMedia';
 
 export interface CarouselItem { key: string; node: ReactNode }
 
@@ -23,6 +24,7 @@ export function AutoCarousel({ items, intervalMs = 3000, perViewWide = 3, perVie
   nextLabel?: string;
 }) {
   const [perView, setPerView] = useState(perViewMobile);
+  const { ref, visible } = useVisibleMedia();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [dragX, setDragX] = useState(0);
@@ -42,11 +44,11 @@ export function AutoCarousel({ items, intervalMs = 3000, perViewWide = 3, perVie
   const current = Math.min(index, lastIndex);
 
   useEffect(() => {
-    if (paused || lastIndex === 0) return;
+    if (!visible || paused || lastIndex === 0) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => setIndex((i) => (Math.min(i, lastIndex) >= lastIndex ? 0 : i + 1)), intervalMs);
     return () => window.clearInterval(id);
-  }, [paused, lastIndex, intervalMs, current]);
+  }, [visible, paused, lastIndex, intervalMs, current]);
 
   const step = (delta: number) => setIndex((current + delta + lastIndex + 1) % (lastIndex + 1));
 
@@ -62,6 +64,7 @@ export function AutoCarousel({ items, intervalMs = 3000, perViewWide = 3, perVie
 
   return (
     <div
+      ref={ref}
       className="relative"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -95,9 +98,9 @@ export function AutoCarousel({ items, intervalMs = 3000, perViewWide = 3, perVie
           className={`flex touch-pan-y items-stretch ${dragging ? '' : 'transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none'}`}
           style={{ transform: `translateX(calc(-${(current * 100) / perView}% + ${dragX}px))` }}
         >
-          {items.map((item) => (
+          {items.map((item, itemIndex) => (
             <li key={item.key} className="min-w-0 shrink-0 px-2 sm:px-3" style={{ flexBasis: `${100 / perView}%` }}>
-              {item.node}
+              {itemIndex >= current - 1 && itemIndex <= current + perView ? item.node : null}
             </li>
           ))}
         </ul>

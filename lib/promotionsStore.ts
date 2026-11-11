@@ -1,7 +1,4 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
-import { head, put } from "@vercel/blob";
-import { isCatalogCloudStorageConfigured } from "./catalogStore";
+import { loadStored, localDataPath, saveStored } from "./blobJson";
 import {
   DEFAULT_PROMOTIONS,
   MAX_ITEMS,
@@ -17,26 +14,17 @@ import {
 import { getStorePhotoSettings } from "./storePhotoStore";
 
 const PROMOTIONS_BLOB_PATH = "site/promotions.json";
-const LOCAL_PROMOTIONS_PATH = path.join(process.cwd(), ".data", "promotions.json");
+const LOCAL_PROMOTIONS_PATH = localDataPath("promotions.json");
 
-export async function getPromotions(): Promise<PromotionsSettings> {
-  if (isCatalogCloudStorageConfigured()) {
-    try {
-      const metadata = await head(PROMOTIONS_BLOB_PATH);
-      const response = await fetch(`${metadata.url}?version=${encodeURIComponent(metadata.etag)}`, {
-        cache: "no-store",
-      });
-      if (response.ok) return parsePromotions(await response.json());
-    } catch {
-      // Nothing saved yet: fall through to local/default.
-    }
-  }
-
-  try {
-    return parsePromotions(JSON.parse(await fs.readFile(LOCAL_PROMOTIONS_PATH, "utf8")));
-  } catch {
-    return structuredClone(DEFAULT_PROMOTIONS);
-  }
+/** `strict` is for the admin: if the storage can't be read it throws instead of returning the bundled promotions. */
+export function getPromotions(options?: { strict?: boolean }): Promise<PromotionsSettings> {
+  return loadStored({
+    blobPath: PROMOTIONS_BLOB_PATH,
+    localPath: LOCAL_PROMOTIONS_PATH,
+    parse: parsePromotions,
+    fallback: () => structuredClone(DEFAULT_PROMOTIONS),
+    strict: options?.strict,
+  });
 }
 
 /** What the site shows: only what is switched on. Day and date rules are checked in the browser, at the visitor's today. */
@@ -133,29 +121,15 @@ export async function savePromotions(input: unknown): Promise<PromotionsSettings
   const patch = record(input);
   validate(patch);
 
-  const current = await getPromotions();
+  // Strict: the untouched sections are copied from what's stored, so a failed read must stop the save.
+  const current = await getPromotions({ strict: true });
   const merged: Raw = { ...current };
   for (const section of PROMOTION_SECTIONS) {
     if (section in patch) merged[section] = patch[section];
   }
   const settings: PromotionsSettings = { ...parsePromotions(merged), updatedAt: new Date().toISOString() };
 
-  if (isCatalogCloudStorageConfigured()) {
-    await put(PROMOTIONS_BLOB_PATH, JSON.stringify(settings), {
-      access: "public",
-      allowOverwrite: true,
-      cacheControlMaxAge: 60,
-      contentType: "application/json",
-    });
-    return settings;
-  }
-
-  if (process.env.VERCEL) {
-    throw new Error("Conectá Vercel Blob antes de guardar cambios en producción.");
-  }
-
-  await fs.mkdir(path.dirname(LOCAL_PROMOTIONS_PATH), { recursive: true });
-  await fs.writeFile(LOCAL_PROMOTIONS_PATH, JSON.stringify(settings, null, 2), "utf8");
+  await saveStored({ blobPath: PROMOTIONS_BLOB_PATH, localPath: LOCAL_PROMOTIONS_PATH, value: settings });
   return settings;
 }
 

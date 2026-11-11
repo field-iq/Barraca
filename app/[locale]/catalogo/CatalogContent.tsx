@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { readPublicPricing } from "@/lib/publicDataClient";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/nav/footer";
 import { ProductSelector } from "@/components/ProductSelector";
@@ -55,8 +56,7 @@ export default function CatalogPage() {
   const [pricingConfig, setPricingConfig] = useState<PricingConfig>(DEFAULT_PRICING_CONFIG);
 
   useEffect(() => {
-    fetch("/api/pricing", { cache: "no-store" })
-      .then((response) => response.ok ? response.json() : Promise.reject())
+    readPublicPricing()
       .then((data: PricingConfig) => setPricingConfig(data))
       .catch(() => {
         // Keep the bundled defaults if the pricing service is temporarily unavailable.

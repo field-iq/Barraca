@@ -4,29 +4,19 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatARS, localizeDimensions } from "@/lib/format";
 import {
-  DEFAULT_CATALOG,
   getVisibleProducts,
-  type CatalogData,
   type CatalogProduct,
 } from "@/lib/catalog";
 import { pickText, useLanguage } from "@/lib/i18n/LanguageContext";
 import { ImageSlideshow } from "./ImageSlideshow";
 import { AddToStoreCartButton } from "./AddToStoreCartButton";
 import { ProductBadges } from "./marketing/product-badges";
+import { useStoreCart } from "./StoreCartProvider";
 
 export function StandardFurnitureSection() {
   const { language, t } = useLanguage();
-  const [catalog, setCatalog] = useState<CatalogData>(DEFAULT_CATALOG);
+  const { catalog } = useStoreCart();
   const [activeCategory, setActiveCategory] = useState("all");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/catalog", { signal: controller.signal, cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
-      .then((data: CatalogData) => setCatalog(data))
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, []);
 
   const visibleProducts = useMemo(() => getVisibleProducts(catalog), [catalog]);
   const visibleCategories = useMemo(

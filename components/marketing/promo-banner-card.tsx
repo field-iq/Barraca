@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { pickText, withLocalePrefix } from "@/lib/i18n/LanguageContext";
@@ -41,8 +42,7 @@ export function PromoBannerCard({
     <div className="relative isolate overflow-hidden rounded-soft-lg bg-nm-accent shadow-soft-lg">
       {banner.imageUrl ? (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={banner.imageUrl} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
+          <Image src={banner.imageUrl} alt="" fill sizes="(max-width: 768px) 100vw, 1200px" unoptimized={preview} className="-z-10 object-cover" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/45 to-black/10 max-md:bg-gradient-to-b max-md:from-black/70 max-md:via-black/50 max-md:to-black/60" />
         </>
       ) : (

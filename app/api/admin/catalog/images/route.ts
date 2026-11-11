@@ -3,10 +3,11 @@ import path from "node:path";
 import { put } from "@vercel/blob";
 import { NextRequest, NextResponse } from "next/server";
 import { isCatalogCloudStorageConfigured } from "@/lib/catalogStore";
+import { IMAGE_MAX_UPLOAD_BYTES, MEDIA_CACHE_SECONDS } from "@/lib/imageUploadPolicy";
 
 export const runtime = "nodejs";
 
-const MAX_FILE_SIZE = 4 * 1024 * 1024;
+const MAX_FILE_SIZE = IMAGE_MAX_UPLOAD_BYTES;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export async function POST(request: NextRequest) {
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Usa una imagen JPG, PNG o WebP." }, { status: 400 });
     }
     if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ error: "La imagen no puede superar los 4 MB." }, { status: 400 });
+      return NextResponse.json({ error: "La imagen optimizada no puede superar 1 MB." }, { status: 400 });
     }
 
     const extension = extensionFor(file.type);
@@ -33,6 +34,7 @@ export async function POST(request: NextRequest) {
         access: "public",
         addRandomSuffix: false,
         contentType: file.type,
+        cacheControlMaxAge: MEDIA_CACHE_SECONDS,
       });
       return NextResponse.json({ url: blob.url });
     }

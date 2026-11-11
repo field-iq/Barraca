@@ -4,18 +4,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { isCatalogCloudStorageConfigured } from "@/lib/catalogStore";
 import { PROMOTION_SECTIONS, promotionImageUrls, type PromotionSection } from "@/lib/promotionsShared";
 import { getPromotions, resetPromotionSection, savePromotions } from "@/lib/promotionsStore";
+import { BLOB_UNAVAILABLE_MESSAGE } from "@/lib/blobJson";
 
 export const runtime = "nodejs";
 
 export async function GET() {
-  return NextResponse.json(await getPromotions());
+  try {
+    return NextResponse.json(await getPromotions({ strict: true }));
+  } catch {
+    return NextResponse.json({ error: BLOB_UNAVAILABLE_MESSAGE }, { status: 503 });
+  }
 }
 
 /** Body: any of the sections ({ popup }, { announcements }, ...). Only those present are saved. */
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
-    const previous = await getPromotions();
+    const previous = await getPromotions({ strict: true });
     const settings = await savePromotions(body);
     await removeUnusedBlobs(promotionImageUrls(previous), promotionImageUrls(settings));
     revalidatePath("/", "layout");
@@ -35,7 +40,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Indicá qué sección restaurar." }, { status: 400 });
   }
   try {
-    const previous = await getPromotions();
+    const previous = await getPromotions({ strict: true });
     const settings = await resetPromotionSection(section as PromotionSection);
     await removeUnusedBlobs(promotionImageUrls(previous), promotionImageUrls(settings));
     revalidatePath("/", "layout");

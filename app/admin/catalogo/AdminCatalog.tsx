@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { optimizeImage } from "@/lib/optimizeImage";
 import {
   ArrowDown,
   ArrowUp,
@@ -527,16 +528,18 @@ function ImageManager({
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
   async function uploadFiles(files: FileList | File[]) {
+    if (uploading) return;
     const selected = Array.from(files).filter((file) => file.type.startsWith("image/"));
     if (selected.length === 0) return;
     setUploading(true);
     setError("");
 
+    const uploaded: string[] = [];
     try {
-      const uploaded: string[] = [];
       for (const file of selected) {
+        const optimized = await optimizeImage(file);
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append("file", new File([optimized], `${crypto.randomUUID()}.webp`, { type: optimized.type }));
         formData.append("productId", product.id);
         const response = await fetch("/api/admin/catalog/images", {
           method: "POST",
@@ -546,10 +549,11 @@ function ImageManager({
         if (!response.ok) throw new Error(data.error ?? "No se pudo subir la imagen.");
         uploaded.push(data.url);
       }
-      onChange([...product.images, ...uploaded]);
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "No se pudo subir la imagen.");
     } finally {
+      // Keep successful uploads if a later file fails, avoiding uploading them again on retry.
+      if (uploaded.length) onChange([...product.images, ...uploaded]);
       setUploading(false);
     }
   }
@@ -576,7 +580,7 @@ function ImageManager({
         <span className="mt-2 text-sm font-medium text-nm-text">
           {uploading ? "Subiendo fotos..." : "Arrastrá fotos o seleccioná archivos"}
         </span>
-        <span className="mt-1 text-xs text-nm-muted">JPG, PNG o WebP, hasta 4 MB</span>
+        <span className="mt-1 text-xs text-nm-muted">JPG, PNG o WebP, hasta 30 MB. Se comprimen automáticamente antes de subir.</span>
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
