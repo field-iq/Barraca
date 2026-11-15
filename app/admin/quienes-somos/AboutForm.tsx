@@ -3,7 +3,7 @@
 import { RotateCcw, Save, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
-import { optimizeImage } from "@/lib/optimizeImage";
+import { imageExtension, optimizeImage } from "@/lib/optimizeImage";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/feedback/alert";
 import { FormField } from "@/components/ui/form-field";
@@ -90,7 +90,10 @@ export function AboutForm({
     setMessage("");
     try {
       let photoUrl = saved.photoUrl;
-      if (file) photoUrl = await uploadFile(await optimizeImage(file), `about-${crypto.randomUUID()}.webp`);
+      if (file) {
+        const optimized = await optimizeImage(file);
+        photoUrl = await uploadFile(optimized, `about-${crypto.randomUUID()}.${imageExtension(optimized)}`);
+      }
 
       const response = await fetch("/api/admin/about", {
         method: "PUT",

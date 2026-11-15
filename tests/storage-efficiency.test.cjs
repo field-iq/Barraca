@@ -128,10 +128,10 @@ function imageHarness(encode) {
   let closed = false;
   const canvas = {
     width: 0, height: 0,
-    getContext: () => ({ drawImage() {} }),
+    getContext: () => ({ drawImage() {}, fillRect() {} }),
     toBlob(callback, type, quality) {
       attempts.push({ width: canvas.width, height: canvas.height, type, quality });
-      callback(encode(attempts.length));
+      callback(encode(attempts.length, type));
     },
   };
   const api = load('lib/optimizeImage.ts', {}, {
@@ -160,9 +160,31 @@ test('compression reduces dimensions if adjusting quality is not enough', async 
   assert.equal(h.attempts[3].width, 1280);
 });
 
-test('unsupported encoders and oversized sources are rejected instead of uploading originals', async () => {
-  const h = imageHarness(() => ({ type: 'image/png', size: 10 }));
-  await assert.rejects(h.api.optimizeImage({ type: 'image/png', size: 1000 }), /WebP/);
+// Safari on iPhone ignores image/webp in toBlob and hands back a PNG.
+const noWebp = (size) => (_n, type) => ({ type: type === 'image/webp' ? 'image/png' : type, size: size(type) });
+
+test('browsers without WebP encoding fall back to JPEG for photos', async () => {
+  const h = imageHarness(noWebp(() => 300_000));
+  const result = await h.api.optimizeImage({ type: 'image/jpeg', size: 5_000_000 });
+  assert.equal(result.type, 'image/jpeg');
+  assert.equal(h.attempts.filter(a => a.type === 'image/webp').length, 1);
+  assert.equal(h.api.imageExtension(result), 'jpg');
+  assert.equal(h.closed(), true);
+});
+
+test('without WebP, small transparent images stay PNG and large ones become JPEG', async () => {
+  const small = imageHarness(noWebp(() => 300_000));
+  const logo = await small.api.optimizeImage({ type: 'image/png', size: 200_000 });
+  assert.equal(logo.type, 'image/png');
+
+  const big = imageHarness(noWebp(type => (type === 'image/png' ? 5_000_000 : 300_000)));
+  const screenshot = await big.api.optimizeImage({ type: 'image/png', size: 8_000_000 });
+  assert.equal(screenshot.type, 'image/jpeg');
+});
+
+test('failed encoders and oversized sources are rejected instead of uploading originals', async () => {
+  const h = imageHarness(() => null);
+  await assert.rejects(h.api.optimizeImage({ type: 'image/png', size: 1000 }), /comprimir/);
   assert.equal(h.closed(), true);
   await assert.rejects(h.api.optimizeImage({ type: 'image/jpeg', size: 31 * 1024 * 1024 }), /30 MB/);
 });

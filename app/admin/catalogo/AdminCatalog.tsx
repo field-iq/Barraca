@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { optimizeImage } from "@/lib/optimizeImage";
+import { imageExtension, optimizeImage } from "@/lib/optimizeImage";
 import {
   ArrowDown,
   ArrowUp,
@@ -539,7 +539,7 @@ function ImageManager({
       for (const file of selected) {
         const optimized = await optimizeImage(file);
         const formData = new FormData();
-        formData.append("file", new File([optimized], `${crypto.randomUUID()}.webp`, { type: optimized.type }));
+        formData.append("file", new File([optimized], `${crypto.randomUUID()}.${imageExtension(optimized)}`, { type: optimized.type }));
         formData.append("productId", product.id);
         const response = await fetch("/api/admin/catalog/images", {
           method: "POST",

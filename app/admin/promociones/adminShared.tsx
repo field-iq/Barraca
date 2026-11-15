@@ -3,7 +3,7 @@
 import { RotateCcw, Save, Trash2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { upload } from "@vercel/blob/client";
-import { optimizeImage } from "@/lib/optimizeImage";
+import { imageExtension, optimizeImage } from "@/lib/optimizeImage";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -97,6 +97,8 @@ export function resizeImage(file: File, maxSide: number): Promise<Blob> {
 
 /** Uploads to Vercel Blob (production) or to public/uploads (local development) and returns the address. */
 export async function uploadPromoImage(blob: Blob, name: string, cloudStorageConfigured: boolean): Promise<string> {
+  // Callers name files .webp; Safari on iPhone produces JPEG or PNG instead.
+  name = name.replace(/\.webp$/, `.${imageExtension(blob)}`);
   if (cloudStorageConfigured) {
     const result = await upload(`promo/${name}`, blob, {
       access: "public",

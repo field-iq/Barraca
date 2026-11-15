@@ -3,7 +3,7 @@
 import { RotateCcw, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
-import { optimizeImage } from "@/lib/optimizeImage";
+import { imageExtension, optimizeImage } from "@/lib/optimizeImage";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/feedback/alert";
 import type { StorePhotoSettings } from "@/lib/storePhotoStore";
@@ -80,7 +80,7 @@ export function StorePhotoForm({
     setMessage("");
     try {
       const resized = await optimizeImage(file);
-      const photoUrl = await uploadFile(resized, `${crypto.randomUUID()}.webp`);
+      const photoUrl = await uploadFile(resized, `${crypto.randomUUID()}.${imageExtension(resized)}`);
 
       const response = await fetch("/api/admin/local", {
         method: "PUT",
