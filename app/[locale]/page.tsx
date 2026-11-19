@@ -4,7 +4,7 @@ import { HomeFaq } from "@/components/seo/HomeSeoText";
 import { getCatalog } from "@/lib/catalogStore";
 import { getGoogleReviews } from "@/lib/googleReviews";
 import { getHomeReviews } from "@/lib/reviews";
-import { getHeroSettings } from "@/lib/heroStore";
+import { DEFAULT_HERO, DEFAULT_HERO_MOBILE_VIDEO, getHeroSettings } from "@/lib/heroStore";
 import { getPublicPromotions } from "@/lib/promotionsStore";
 import { getStorePhotoSettings } from "@/lib/storePhotoStore";
 import {
@@ -63,7 +63,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         announcements={promotions.announcements}
         banners={promotions.banners}
         faq={<HomeFaq locale={locale} />}
-        hero={<Hero title={HOME_SEO[locale].h1} videoSrc={hero.videoUrl} posterSrc={hero.posterUrl ?? undefined} />}
+        hero={
+          <Hero
+            title={HOME_SEO[locale].h1}
+            videoSrc={hero.videoUrl}
+            mobileVideoSrc={hero.videoUrl === DEFAULT_HERO.videoUrl ? DEFAULT_HERO_MOBILE_VIDEO : undefined}
+            posterSrc={hero.posterUrl ?? undefined}
+          />
+        }
       />
     </>
   );

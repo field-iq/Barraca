@@ -12,6 +12,9 @@ export const DEFAULT_HERO: HeroSettings = {
   updatedAt: null,
 };
 
+/** 720p encode of the bundled default video, served to phones instead of the 1080p file. */
+export const DEFAULT_HERO_MOBILE_VIDEO = "/hero-mobile.mp4";
+
 const HERO_BLOB_PATH = "site/hero.json";
 const LOCAL_HERO_PATH = localDataPath("hero.json");
 const BLOB_HOST = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i;

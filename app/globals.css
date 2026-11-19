@@ -132,3 +132,14 @@ html.dark .nm-theme {
   transition-duration: 200ms;
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
+/* Hero background video: never show the native play button / controls overlay (iOS Safari
+   draws one while autoplay is pending or blocked). */
+.hero-video::-webkit-media-controls,
+.hero-video::-webkit-media-controls-panel,
+.hero-video::-webkit-media-controls-overlay-play-button,
+.hero-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0 !important;
+}
