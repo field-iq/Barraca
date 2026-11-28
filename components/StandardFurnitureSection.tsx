@@ -55,7 +55,7 @@ export function StandardFurnitureSection() {
         ]}
       />
 
-      <div className="mt-8 grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
+      <div className="mt-8 grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3 2xl:grid-cols-4">
         {shownProducts.map((product) => (
           <ModelCard key={product.id} product={product} />
         ))}
@@ -171,7 +171,7 @@ export function ModelCard({ product }: { product: CatalogProduct }) {
           key={product.id}
           images={product.images.slice(0, 1)}
           alt={language === "en" ? pickText(language, product.detailTitle, product.detailTitleEn) : product.imageAlt}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1536px) 33vw, 25vw"
         />
         {discount > 0 && (
           <span className="pointer-events-none absolute left-3 top-3 rounded-pill bg-nm-accent px-3 py-1 text-xs font-bold text-nm-accent-fg shadow-soft-xs">

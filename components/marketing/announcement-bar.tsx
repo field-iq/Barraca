@@ -39,7 +39,7 @@ export function AnnouncementBar({ messages, dismissLabel = 'Dismiss', previousLa
       onBlur={() => setPaused(false)}
       className="relative bg-nm-accent text-nm-accent-fg"
     >
-      <div className="mx-auto flex h-11 max-w-6xl items-center gap-2 px-3 sm:px-6">
+      <div className="mx-auto flex h-11 max-w-site items-center gap-2 px-3 sm:px-6">
         {count > 1 ? (
           <button type="button" aria-label={previousLabel} onClick={() => step(-1)} className="nm-transition hidden size-7 shrink-0 place-items-center rounded-full opacity-80 hover:opacity-100 sm:grid">
             <ChevronLeft className="size-4" />

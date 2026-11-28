@@ -23,7 +23,8 @@ import type { LocalizedTestimonial } from "@/lib/reviews";
 import { pickText, useLanguage, withLocalePrefix } from "@/lib/i18n/LanguageContext";
 
 const INSTAGRAM_URL = "https://www.instagram.com/labarracadejuan_/";
-const FEATURED_MODELS = 3;
+// El cuarto modelo solo aparece donde completa la fila: 2x2 en tablet, 4 en monitores grandes y en el carrusel del celular.
+const FEATURED_MODELS = 4;
 
 const storeAddresses = [
   {
@@ -109,7 +110,7 @@ export function HomeContent({
       .filter((banner) => banner.position === position)
       .map((banner) => (
         <section key={banner.id} className="px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-site">
             <PromoBannerCard banner={banner} language={language} />
           </div>
         </section>
@@ -164,7 +165,7 @@ export function HomeContent({
         {hero}
 
         <section aria-label={t("home.shop.eyebrow")} className="px-4 pt-10 sm:px-6 lg:px-8">
-          <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+          <ul className="mx-auto grid max-w-site grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
             {trust.map(({ icon: Icon, title, body }) => (
               <li key={title} className="flex items-center gap-3 rounded-soft bg-nm-surface p-4 shadow-soft-sm sm:p-5">
                 <span className="grid size-11 shrink-0 place-items-center rounded-full text-nm-accent shadow-soft-inset-sm">
@@ -183,7 +184,7 @@ export function HomeContent({
 
         {categories.length > 0 && (
           <section id="categorias" className="scroll-mt-4 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-            <div className="mx-auto max-w-6xl">
+            <div className="mx-auto max-w-site">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-nm-muted">{t("home.categories.eyebrow")}</p>
               <h2 className="mt-3 font-heading text-3xl text-nm-text sm:text-4xl">{t("home.categories.title")}</h2>
               <div className="mt-6">
@@ -219,6 +220,7 @@ export function HomeContent({
                     ),
                   }))}
                   perViewWide={4}
+                  perViewXl={5}
                   perViewMobile={2}
                   intervalMs={4000}
                   previousLabel={t("home.categories.previous")}
@@ -232,7 +234,7 @@ export function HomeContent({
         {bannersAt("categories")}
 
         <section aria-labelledby="home-how-title" className="px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-site">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-nm-muted">{t("home.how.eyebrow")}</p>
             <h2 id="home-how-title" className="mt-3 max-w-2xl font-heading text-3xl text-nm-text sm:text-4xl">
               {t("home.how.title")}
@@ -256,7 +258,7 @@ export function HomeContent({
 
         {featuredProducts.length > 0 && (
           <section id="coleccion" className="scroll-mt-4 px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-            <div className="mx-auto max-w-6xl">
+            <div className="mx-auto max-w-site">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-nm-muted">{t("home.shop.eyebrow")}</p>
@@ -270,9 +272,11 @@ export function HomeContent({
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </div>
-              <div className="mt-8 hidden min-w-0 gap-8 md:grid md:grid-cols-2 lg:grid-cols-3">
-                {featuredProducts.map((product) => (
-                  <ModelCard key={product.id} product={product} />
+              <div className="mt-8 hidden min-w-0 gap-8 md:grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                {featuredProducts.map((product, index) => (
+                  <div key={product.id} className={index === 3 ? "flex min-w-0 lg:max-2xl:hidden [&>*]:flex-1" : "flex min-w-0 [&>*]:flex-1"}>
+                    <ModelCard product={product} />
+                  </div>
                 ))}
               </div>
               <div className="mt-6 md:hidden">
@@ -291,7 +295,7 @@ export function HomeContent({
         {bannersAt("products")}
 
         <section aria-labelledby="home-pay-title" className="px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-          <div className="mx-auto max-w-6xl rounded-soft-lg p-6 shadow-soft-inset sm:p-10">
+          <div className="mx-auto max-w-site rounded-soft-lg p-6 shadow-soft-inset sm:p-10">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-nm-muted">{t("home.pay.eyebrow")}</p>
             <h2 id="home-pay-title" className="mt-3 font-heading text-3xl text-nm-text sm:text-4xl">{t("home.pay.title")}</h2>
             <ul className="mt-8 hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-4">
@@ -312,7 +316,7 @@ export function HomeContent({
         </section>
 
         <section aria-labelledby="home-custom-title" className="px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-          <div className="mx-auto grid max-w-6xl items-center gap-6 rounded-soft-lg bg-nm-surface p-4 shadow-soft sm:p-6 md:grid-cols-2 md:gap-10">
+          <div className="mx-auto grid max-w-site items-center gap-6 rounded-soft-lg bg-nm-surface p-4 shadow-soft sm:p-6 md:grid-cols-2 md:gap-10">
             <div className="relative aspect-[4/3] overflow-hidden rounded-soft shadow-soft-inset">
               <Image
                 src="/mesa-2.jpeg"
@@ -343,7 +347,7 @@ export function HomeContent({
 
         {(google || reviewItems.length > 0) && (
           <section aria-labelledby="home-reviews-title" className="px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-            <div className="mx-auto max-w-6xl">
+            <div className="mx-auto max-w-site">
               <div className="flex flex-wrap items-end justify-between gap-6">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-nm-muted">{t("home.reviews.eyebrow")}</p>
@@ -368,6 +372,7 @@ export function HomeContent({
                 <div className="mt-8">
                   <AutoCarousel
                     items={reviewItems}
+                    perViewXl={4}
                     intervalMs={5000}
                     previousLabel={t("home.reviews.previous")}
                     nextLabel={t("home.reviews.next")}
@@ -394,7 +399,7 @@ export function HomeContent({
         {faq}
 
         <section id="locales" className="scroll-mt-20 px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-site">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-nm-muted">{t("home.stores.eyebrow")}</p>
             <h2 className="mt-3 font-heading text-4xl text-nm-text sm:text-5xl">{t("home.stores.title")}</h2>
             <div className="mt-8 grid items-center gap-6 md:grid-cols-2 md:gap-10">
@@ -417,7 +422,7 @@ export function HomeContent({
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </div>
-              <div className="relative aspect-[4/5] overflow-hidden rounded-soft shadow-soft">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-soft shadow-soft xl:aspect-square">
                 <Image
                   src={storePhotoUrl}
                   alt={language === "en"

@@ -12,12 +12,14 @@ const SWIPE_THRESHOLD = 40;
 /**
  * Carrusel que avanza solo (se pausa al tocarlo o pasar el mouse) y también se maneja a mano:
  * flechas en todos los tamaños y arrastre con el dedo en el celular.
- * Muestra `perViewWide` elementos en pantallas anchas y `perViewMobile` (1 por defecto) en el celular.
+ * Muestra `perViewWide` elementos en pantallas anchas, `perViewXl` en monitores grandes (1536px o más;
+ * por defecto igual que `perViewWide`) y `perViewMobile` (1 por defecto) en el celular.
  */
-export function AutoCarousel({ items, intervalMs = 3000, perViewWide = 3, perViewMobile = 1, framed = false, previousLabel = 'Previous', nextLabel = 'Next' }: {
+export function AutoCarousel({ items, intervalMs = 3000, perViewWide = 3, perViewXl, perViewMobile = 1, framed = false, previousLabel = 'Previous', nextLabel = 'Next' }: {
   items: CarouselItem[];
   intervalMs?: number;
   perViewWide?: number;
+  perViewXl?: number;
   perViewMobile?: number;
   framed?: boolean;
   previousLabel?: string;
@@ -33,12 +35,17 @@ export function AutoCarousel({ items, intervalMs = 3000, perViewWide = 3, perVie
   const horizontal = useRef(false);
 
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 768px)');
-    const update = () => setPerView(query.matches ? perViewWide : perViewMobile);
+    const wide = window.matchMedia('(min-width: 768px)');
+    const xl = window.matchMedia('(min-width: 1536px)');
+    const update = () => setPerView(xl.matches ? perViewXl ?? perViewWide : wide.matches ? perViewWide : perViewMobile);
     update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, [perViewWide, perViewMobile]);
+    wide.addEventListener('change', update);
+    xl.addEventListener('change', update);
+    return () => {
+      wide.removeEventListener('change', update);
+      xl.removeEventListener('change', update);
+    };
+  }, [perViewWide, perViewXl, perViewMobile]);
 
   const lastIndex = Math.max(0, items.length - perView);
   const current = Math.min(index, lastIndex);

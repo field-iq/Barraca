@@ -64,7 +64,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         banners={promotions.banners}
         faq={<HomeFaq locale={locale} />}
         hero={
+          // La key evita el aviso de React "Each child in a list should have a unique key": este elemento
+          // se arma acá en el servidor y HomeContent (componente de cliente) lo pone entre los hijos de <main>.
           <Hero
+            key="hero"
             title={HOME_SEO[locale].h1}
             videoSrc={hero.videoUrl}
             mobileVideoSrc={hero.videoUrl === DEFAULT_HERO.videoUrl ? DEFAULT_HERO_MOBILE_VIDEO : undefined}

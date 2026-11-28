@@ -54,6 +54,11 @@ const config: Config = {
         heading: ["var(--font-heading)", "Georgia", "serif"],
         body: ["var(--font-body)", "system-ui", "sans-serif"],
       },
+      maxWidth: {
+        // Ancho del contenido del sitio: nunca más angosto que antes (72rem = 1152px),
+        // crece con la pantalla en monitores anchos (90% del ancho) y para en 120rem (1920px).
+        site: "clamp(72rem, 90vw, 120rem)",
+      },
       borderRadius: {
         soft: "20px",
         "soft-lg": "28px",

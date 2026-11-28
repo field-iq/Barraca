@@ -12,7 +12,7 @@ export interface FooterProps {
 export function Footer({ tagline, notice, developedByLabel, instagramUrl, whatsappUrl }: FooterProps) {
   return (
     <footer className="mt-16 rounded-t-soft-lg bg-nm-surface px-6 pb-8 pt-12 shadow-soft-lg sm:px-8">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-site flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-heading text-2xl text-nm-text">
             La Barraca <span className="text-nm-accent">de Juan</span>
@@ -50,7 +50,7 @@ export function Footer({ tagline, notice, developedByLabel, instagramUrl, whatsa
           </a>
         </div>
       </div>
-      <div className="mx-auto mt-8 flex max-w-[1200px] flex-col gap-2 border-t border-nm-line pt-5 text-xs text-nm-muted sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto mt-8 flex max-w-site flex-col gap-2 border-t border-nm-line pt-5 text-xs text-nm-muted sm:flex-row sm:items-center sm:justify-between">
         <span>{notice}</span>
         <span>
           {developedByLabel}{" "}

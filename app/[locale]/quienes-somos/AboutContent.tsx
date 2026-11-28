@@ -30,7 +30,7 @@ export function AboutContent({ about, seoText }: { about: AboutSettings; seoText
       <Header />
       <main>
         <section aria-labelledby="about-title" className="px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:px-8">
-          <div className="mx-auto grid max-w-6xl items-start gap-x-8 gap-y-6 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:grid-rows-[auto_1fr] md:gap-x-12 lg:gap-x-16">
+          <div className="mx-auto grid max-w-site items-start gap-x-8 gap-y-6 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:grid-rows-[auto_1fr] md:gap-x-12 lg:gap-x-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,38rem)] 2xl:gap-x-24">
             <div className="md:col-start-1 md:row-start-1 md:pt-4">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-nm-accent">{t("about.eyebrow")}</p>
               <h1 id="about-title" className="mt-3 font-heading text-4xl leading-tight text-nm-text sm:text-5xl">
@@ -45,7 +45,7 @@ export function AboutContent({ about, seoText }: { about: AboutSettings; seoText
                   alt={t("about.photoAlt")}
                   fill
                   priority
-                  sizes="(min-width: 768px) 24rem, (min-width: 448px) 28rem, 100vw"
+                  sizes="(min-width: 1536px) 38rem, (min-width: 1280px) 32rem, (min-width: 768px) 24rem, (min-width: 448px) 28rem, 100vw"
                   className="object-cover object-[50%_30%]"
                 />
               </div>
@@ -61,7 +61,7 @@ export function AboutContent({ about, seoText }: { about: AboutSettings; seoText
         </section>
 
         <section aria-label={t("about.valuesLabel")} className="px-4 pb-12 sm:px-6 lg:px-8">
-          <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+          <ul className="mx-auto grid max-w-site grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
             {values.map(({ icon: Icon, title, body }) => (
               <li key={title} className="flex flex-col gap-3 rounded-soft bg-nm-surface p-5 shadow-soft-sm">
                 <span className="grid size-11 place-items-center rounded-full text-nm-accent shadow-soft-inset-sm">
@@ -77,7 +77,7 @@ export function AboutContent({ about, seoText }: { about: AboutSettings; seoText
         {seoText}
 
         <section className="px-4 pb-14 sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-6xl flex-col gap-4 rounded-soft-lg bg-nm-surface p-6 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="mx-auto flex max-w-site flex-col gap-4 rounded-soft-lg bg-nm-surface p-6 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div className="flex items-start gap-4">
               <span className="grid size-11 shrink-0 place-items-center rounded-full text-nm-accent shadow-soft-inset-sm">
                 <MapPin className="size-5" aria-hidden="true" />

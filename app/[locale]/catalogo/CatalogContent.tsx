@@ -123,7 +123,7 @@ export default function CatalogPage() {
     <>
       <Header />
       <main className="relative min-h-screen">
-        <div className="relative mx-auto max-w-[1800px] px-4 py-10 sm:px-6 sm:py-16">
+        <div className="relative mx-auto max-w-site px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
         {step.name === "select" && (
           <>
             <StandardFurnitureSection />

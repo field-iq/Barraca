@@ -40,7 +40,7 @@ export function StandardItemView({ item, categoryName, categoryNameEn }: Standar
     <>
       <Header />
       <main className="relative min-h-[calc(100vh-4rem)]">
-        <div className="relative mx-auto min-w-0 max-w-[1400px] px-4 py-10 sm:py-14">
+        <div className="relative mx-auto min-w-0 max-w-site px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <Link
           href={withLocalePrefix("/catalogo", language)}
           className="text-sm text-nm-accent underline underline-offset-4 hover:text-nm-text"

@@ -52,7 +52,7 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-4 z-40 mx-4 flex h-16 items-center gap-3 rounded-pill bg-nm-surface px-4 pl-5 shadow-soft sm:mx-6 sm:gap-4 sm:px-5 lg:mx-auto lg:max-w-[1200px]">
+      <header className="sticky top-4 z-40 mx-4 flex h-16 items-center gap-3 rounded-pill bg-nm-surface px-4 pl-5 shadow-soft sm:mx-6 sm:gap-4 sm:px-5 lg:mx-auto lg:w-[calc(100%-4rem)] lg:max-w-site">
         <Link href={withLocalePrefix("/", language)} className="flex min-w-0 items-center gap-3" aria-label={t("header.homeAriaLabel")}>
           <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full shadow-soft-inset-sm">
             <Image src="/logo.jpg" alt="Logo de La Barraca de Juan" fill sizes="44px" className="object-cover" priority />
