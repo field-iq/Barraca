@@ -11,12 +11,16 @@ export interface AdminShellProps {
   children: React.ReactNode;
 }
 
+// Same idea as the public site's `max-w-site`, but never narrower than the admin's old 80rem (1280px),
+// so laptops keep the room they had and wide monitors use 90% of the screen (up to 1920px).
+const ADMIN_WIDTH = "mx-auto max-w-[clamp(80rem,90vw,120rem)] px-4 sm:px-6 lg:px-8";
+
 /** Shared sticky header + section nav for every /admin/* page. */
 export function AdminShell({ title, active, externalHref, externalLabel, children }: AdminShellProps) {
   return (
     <div className="min-h-screen bg-nm-bg text-nm-text">
       <header className="sticky top-0 z-20 bg-nm-surface shadow-soft-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className={cn(ADMIN_WIDTH, "flex items-center justify-between gap-4 py-3")}>
           <div className="flex min-w-0 items-center gap-3">
             <span className="relative hidden h-10 w-10 shrink-0 overflow-hidden rounded-full shadow-soft-inset-sm sm:block">
               <Image src="/logo.jpg" alt="Logo de La Barraca de Juan" fill sizes="40px" className="object-cover" />
@@ -46,7 +50,7 @@ export function AdminShell({ title, active, externalHref, externalLabel, childre
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8">
+      <main className={cn(ADMIN_WIDTH, "py-5 sm:py-8")}>
         <nav className="mb-6 flex max-w-full gap-1 overflow-x-auto rounded-pill p-1.5 shadow-soft-inset sm:inline-flex" aria-label="Administración">
           <AdminTabLink href="/admin/catalogo" active={active === "catalogo"} icon={<Package size={16} />}>
             Catálogo

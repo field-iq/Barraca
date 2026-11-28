@@ -597,7 +597,7 @@ function ImageManager({
       {error && <p className="text-sm text-nm-danger">{error}</p>}
 
       {product.images.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
           {product.images.map((src, index) => (
             <div
               key={`${src}-${index}`}
@@ -611,7 +611,7 @@ function ImageManager({
               className="overflow-hidden rounded-soft-sm bg-nm-surface shadow-soft"
             >
               <div className="relative aspect-[3/4] shadow-soft-inset-sm">
-                <Image src={src} alt="" fill sizes="180px" className="object-contain" />
+                <Image src={src} alt="" fill sizes="240px" className="object-contain" />
                 {index === 0 && (
                   <Badge tone="accent" className="absolute left-2 top-2 bg-nm-accent text-nm-accent-fg">
                     Principal
